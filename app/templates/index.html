@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}首頁 - AutoCAD 圖檔編碼管理系統{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-tachometer-alt me-2"></i>
+            系統儀表板
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 快速編碼生成 -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-plus-circle me-2"></i>
+                    快速編碼生成
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="codeGeneratorForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">客戶代碼</label>
+                            <select class="form-select" name="customer_code" required>
+                                <option value="">請選擇</option>
+                                <option value="TSM">TSM - 台積電</option>
+                                <option value="MTK">MTK - 聯發科</option>
+                                <option value="FOX">FOX - 鴻海科技</option>
+                                <option value="QUA">QUA - 廣達電腦</option>
+                                <option value="PEG">PEG - 和碩聯合</option>
+                                <option value="INT">INT - 內部專案</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">專案代碼</label>
+                            <select class="form-select" name="project_code" required>
+                                <option value="">請選擇</option>
+                                <option value="P2025">P2025 - Project 2025</option>
+                                <option value="M2024">M2024 - Maintenance 2024</option>
+                                <option value="D2025">D2025 - Development 2025</option>
+                                <option value="R2024">R2024 - Research 2024</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">零件類別</label>
+                            <select class="form-select" name="category_code" required>
+                                <option value="">請選擇</option>
+                                <option value="ASM">ASM - 組裝圖</option>
+                                <option value="PRT">PRT - 零件圖</option>
+                                <option value="JIG">JIG - 治具圖</option>
+                                <option value="MLD">MLD - 模具圖</option>
+                                <option value="SCH">SCH - 電路圖</option>
+                                <option value="LAY">LAY - 佈局圖</option>
+                                <option value="ENG">ENG - 工程圖</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">版本代碼</label>
+                            <select class="form-select" name="version_code">
+                                <option value="R01">R01 - 正式版本 01</option>
+                                <option value="D01">D01 - 草稿版本 01</option>
+                                <option value="A01">A01 - 審核版本 01</option>
+                                <option value="T01">T01 - 測試版本 01</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-code me-1"></i>生成編碼
+                    </button>
+                </form>
+                
+                <div id="generatedCode" class="mt-3" style="display: none;">
+                    <div class="alert alert-success">
+                        <h6>生成的編碼：</h6>
+                        <code id="codeResult" class="fs-5"></code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 系統統計 -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    系統統計
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-primary mb-0">{{ stats.total_drawings if stats else 0 }}</h3>
+                            <small class="text-muted">圖檔總數</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-success mb-0">5</h3>
+                            <small class="text-muted">廠商總數</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="border rounded p-3">
+                            <h3 class="text-info mb-0">3</h3>
+                            <small class="text-muted">活躍客戶</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="border rounded p-3">
+                            <h3 class="text-warning mb-0">8</h3>
+                            <small class="text-muted">本月新增</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快速功能連結 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-rocket me-2"></i>
+                    快速功能
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('drawings.create') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-plus-circle d-block mb-2 fs-3"></i>
+                            建立新圖檔
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('drawings.index') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-list d-block mb-2 fs-3"></i>
+                            圖檔清單
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('vendors.index') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-industry d-block mb-2 fs-3"></i>
+                            廠商管理
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        {% if current_user.can_view_costs() %}
+                        <a href="{{ url_for('costs.reports') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-chart-line d-block mb-2 fs-3"></i>
+                            成本報表
+                        </a>
+                        {% else %}
+                        <button class="btn btn-outline-secondary w-100" disabled>
+                            <i class="fas fa-lock d-block mb-2 fs-3"></i>
+                            成本報表<br><small>(需主管權限)</small>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('codeGeneratorForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    fetch('{{ url_for("main.generate_code") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            document.getElementById('codeResult').textContent = result.code;
+            document.getElementById('generatedCode').style.display = 'block';
+        } else {
+            alert('編碼生成失敗：' + result.errors.join(', '));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('發生錯誤，請稍後再試');
+    });
+});
+</script>
+{% endblock %}

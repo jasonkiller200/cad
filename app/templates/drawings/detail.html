@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}{{ drawing.drawing_code }} - 圖檔詳情{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2">
+            <i class="fas fa-file-alt me-2"></i>
+            圖檔詳情
+        </h1>
+        <p class="text-muted mb-0">查看圖檔的詳細資訊、廠商和成本記錄</p>
+    </div>
+    <div>
+        <a href="{{ url_for('drawings.index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>返回列表
+        </a>
+        <a href="{{ url_for('drawings.edit', drawing_code=drawing.drawing_code) }}" class="btn btn-warning">
+            <i class="fas fa-edit me-1"></i>編輯
+        </a>
+        {% if drawing.file_path %}
+        <a href="{{ url_for('drawings.download', drawing_code=drawing.drawing_code) }}" class="btn btn-success">
+            <i class="fas fa-download me-1"></i>下載
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <!-- 左側：圖檔資訊 -->
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">基本資訊</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">圖檔編碼</dt>
+                    <dd class="col-sm-9"><code>{{ drawing.drawing_code }}</code></dd>
+
+                    <dt class="col-sm-3">圖檔名稱</dt>
+                    <dd class="col-sm-9">{{ drawing.drawing_name }}</dd>
+
+                    <dt class="col-sm-3">規格說明</dt>
+                    <dd class="col-sm-9">{{ drawing.specifications or '無' }}</dd>
+
+                    <dt class="col-sm-3">用途說明</dt>
+                    <dd class="col-sm-9">{{ drawing.usage_description or '無' }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">廠商資訊</h5>
+            </div>
+            <div class="card-body">
+                <h6>主要廠商</h6>
+                {% if vendors.primary %}
+                    <p>{{ vendors.primary.name }} (<code>{{ vendors.primary.vendor_code }}</code>)</p>
+                {% else %}
+                    <p class="text-muted">未設定</p>
+                {% endif %}
+                <hr>
+                <h6>協力廠商</h6>
+                {% if vendors.secondary %}
+                    <ul>
+                    {% for vendor in vendors.secondary %}
+                        <li>{{ vendor.name }} (<code>{{ vendor.vendor_code }}</code>)</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">無</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if can_view_costs %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">成本資訊</h5>
+            </div>
+            <div class="card-body">
+                <h6>最新成本</h6>
+                {% if costs.latest %}
+                    <p>
+                        ${{ "{:,.2f}".format(costs.latest.cost) }}
+                        <span class="text-muted ms-2">({{ costs.latest.created_at.strftime('%Y-%m-%d') }})</span>
+                    </p>
+                {% else %}
+                    <p class="text-muted">無成本記錄</p>
+                {% endif %}
+                <hr>
+                <h6>成本歷史</h6>
+                {% if costs.history %}
+                    <ul class="list-group">
+                    {% for cost in costs.history %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            ${{ "{:,.2f}".format(cost.cost) }}
+                            <span class="badge bg-secondary">{{ cost.created_at.strftime('%Y-%m-%d') }}</span>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">無歷史記錄</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 右側：預覽與檔案資訊 -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">檔案預覽</h5>
+            </div>
+            <div class="card-body text-center">
+                {% if drawing.preview_exists %}
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#svgViewerModal" 
+                       data-svg-url="{{ url_for('drawings.preview', drawing_code=drawing.drawing_code) }}">
+                        <img src="{{ url_for('drawings.preview', drawing_code=drawing.drawing_code) }}" 
+                             class="img-fluid rounded" alt="預覽圖">
+                    </a>
+                {% else %}
+                    <div class="py-5">
+                        <i class="fas fa-image fa-3x text-muted"></i>
+                        <p class="text-muted mt-2">無預覽圖</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">檔案資訊</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>檔案類型:</strong> {{ drawing.file_type or 'N/A' }}</li>
+                <li class="list-group-item"><strong>檔案大小:</strong> {{ (drawing.file_size / 1024)|round(2) if drawing.file_size else 'N/A' }} KB</li>
+                <li class="list-group-item"><strong>建立者:</strong> {{ drawing.created_by or '系統' }}</li>
+                <li class="list-group-item"><strong>建立時間:</strong> {{ drawing.created_at.strftime('%Y-%m-%d %H:%M') }}</li>
+                <li class="list-group-item"><strong>最後更新:</strong> {{ drawing.updated_at.strftime('%Y-%m-%d %H:%M') }}</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- SVG Viewer Modal -->
+<div class="modal fade" id="svgViewerModal" tabindex="-1" aria-labelledby="svgViewerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="svgViewerModalLabel">圖檔預覽: {{ drawing.drawing_code }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div id="svg-container" style="width: 100%; height: 70vh; border: 1px solid #ccc; overflow: hidden;">
+          <!-- SVG content will be loaded here -->
+          <svg id="interactive-svg" style="width: 100%; height: 100%;"></svg>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+            window.onload = function() {        var svgViewerModal = document.getElementById('svgViewerModal');
+        var interactiveSvg = document.getElementById('interactive-svg');
+        var panZoomInstance = null;
+
+        svgViewerModal.addEventListener('shown.bs.modal', function (event) {
+            var button = event.relatedTarget; // Button that triggered the modal
+            var svgUrl = button.getAttribute('data-svg-url');
+
+            if (svgUrl) {
+                // Fetch SVG content
+                fetch(svgUrl)
+                    .then(response => response.text())
+                    .then(svgText => {
+                        // Clear previous content
+                        interactiveSvg.innerHTML = svgText;
+
+                        // Get the actual SVG element that was just injected
+                        var svgElement = interactiveSvg.querySelector('svg');
+                        if (svgElement) {
+                            // Remove width/height attributes from the root SVG to allow pan-zoom to control it
+                            svgElement.removeAttribute('width');
+                            svgElement.removeAttribute('height');
+                            svgElement.style.width = '100%';
+                            svgElement.style.height = '100%';
+
+                            // Initialize svg-pan-zoom
+                            if (panZoomInstance) {
+                                panZoomInstance.destroy(); // Destroy previous instance if any
+                            }
+                            panZoomInstance = svgPanZoom(svgElement, {
+                                zoomEnabled: true,
+                                controlIconsEnabled: true, // Show zoom/pan controls
+                                fit: true, // Fit SVG to viewport
+                                center: true, // Center SVG in viewport
+                                minZoom: 0.1,
+                                maxZoom: 10
+                            });
+                        } else {
+                            interactiveSvg.innerHTML = '<p class="text-danger">無法載入 SVG 內容。</p>';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching SVG:', error);
+                        interactiveSvg.innerHTML = '<p class="text-danger">載入 SVG 失敗。</p>';
+                    });
+            }
+        });
+
+            svgViewerModal.addEventListener('hidden.bs.modal', function () {
+                if (panZoomInstance) {
+                    panZoomInstance.destroy(); // Clean up instance when modal is closed
+                    panZoomInstance = null;
+                }
+                interactiveSvg.innerHTML = ''; // Clear SVG content
+            });
+        }; // <-- This is the closing for window.onload
+    </script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}編輯圖檔 - {{ drawing.drawing_code }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-edit me-2"></i>
+        編輯圖檔
+    </h1>
+    <a href="{{ url_for('drawings.detail', drawing_code=drawing.drawing_code) }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>返回詳情
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            
+            <!-- 圖檔資訊 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">圖檔資訊</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">圖檔編碼</label>
+                        <input type="text" class="form-control" value="{{ drawing.drawing_code }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="drawing_name" class="form-label">圖檔名稱</label>
+                        <input type="text" class="form-control" name="drawing_name" id="drawing_name" 
+                               value="{{ drawing.drawing_name or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="specifications" class="form-label">規格說明</label>
+                        <textarea class="form-control" name="specifications" id="specifications" rows="3">{{ drawing.specifications or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="usage_description" class="form-label">用途說明</label>
+                        <textarea class="form-control" name="usage_description" id="usage_description" rows="3">{{ drawing.usage_description or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 檔案上傳 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">更新檔案</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="drawing_file" class="form-label">上傳新版圖檔</label>
+                        <input type="file" class="form-control" name="drawing_file" id="drawing_file" 
+                               accept=".dwg,.dxf,.pdf">
+                        <div class="form-text">
+                            如果需要更新檔案，請在此上傳。如果留空，將保留現有檔案。
+                            <br>
+                            目前檔案：
+                            {% if drawing.file_path %}
+                                <a href="{{ url_for('drawings.download', drawing_code=drawing.drawing_code) }}">{{ drawing.full_filename }}</a>
+                            {% else %}
+                                無
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 動作按鈕 -->
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{{ url_for('drawings.detail', drawing_code=drawing.drawing_code) }}" class="btn btn-outline-secondary">取消</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i>儲存變更
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

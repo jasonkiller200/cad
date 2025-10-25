@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}儀表板 - AutoCAD 圖檔編碼管理系統{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">系統儀表板</h1>
+
+<div class="alert alert-info">
+    <h4 class="alert-heading">
+        <i class="fas fa-info-circle me-2"></i>
+        AutoCAD 圖檔編碼管理系統
+    </h4>
+    <p class="mb-0">
+        歡迎使用基於 Flask MVC 架構和 SDD 規格驅動開發的專業圖檔管理系統。
+        系統已成功初始化並正在運行中。
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">系統狀態</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success me-2"></i>Flask MVC 架構 - 正常運行</li>
+                    <li><i class="fas fa-check text-success me-2"></i>資料庫連接 - 正常</li>
+                    <li><i class="fas fa-check text-success me-2"></i>使用者認證 - 已啟用</li>
+                    <li><i class="fas fa-check text-success me-2"></i>檔案上傳 - 已配置</li>
+                    <li><i class="fas fa-check text-success me-2"></i>權限控制 - 已啟用</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">快速開始</h5>
+            </div>
+            <div class="card-body">
+                <p>歡迎使用圖檔編碼管理系統！您可以：</p>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('drawings.create') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>建立第一個圖檔
+                    </a>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-home me-1"></i>前往主控台
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}圖檔清單 - AutoCAD 圖檔編碼管理系統{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-list me-2"></i>
+        圖檔清單
+    </h1>
+    <a href="{{ url_for('drawings.create') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>建立新圖檔
+    </a>
+</div>
+
+<!-- 搜尋與篩選 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label for="keyword" class="form-label">關鍵字搜尋</label>
+                <input type="text" class="form-control" id="keyword" name="keyword" 
+                       value="{{ filters.keyword or '' }}" placeholder="編碼、名稱、規格...">
+            </div>
+            <div class="col-md-2">
+                <label for="customer_code" class="form-label">客戶</label>
+                <select class="form-select" name="customer_code">
+                    <option value="">全部</option>
+                    {% for option in code_options.customers %}
+                    <option value="{{ option.code }}" 
+                            {{ 'selected' if filters.customer_code == option.code }}>
+                        {{ option.code }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="project_code" class="form-label">專案</label>
+                <select class="form-select" name="project_code">
+                    <option value="">全部</option>
+                    {% for option in code_options.projects %}
+                    <option value="{{ option.code }}" 
+                            {{ 'selected' if filters.project_code == option.code }}>
+                        {{ option.code }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="category_code" class="form-label">類別</label>
+                <select class="form-select" name="category_code">
+                    <option value="">全部</option>
+                    {% for option in code_options.categories %}
+                    <option value="{{ option.code }}" 
+                            {{ 'selected' if filters.category_code == option.code }}>
+                        {{ option.code }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search me-1"></i>搜尋
+                </button>
+                <a href="{{ url_for('drawings.index') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i>清除
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 圖檔列表 -->
+<div class="card">
+    <div class="card-body">
+        {% if drawings %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>預覽</th>
+                        <th>圖檔編碼</th>
+                        <th>圖檔名稱</th>
+                        <th>規格說明</th>
+                        <th>建立者</th>
+                        <th>建立時間</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drawing in drawings %}
+                    <tr>
+                        <td>
+                            {% if drawing.preview_image_path %}
+                                <a href="{{ url_for('static', filename=drawing.preview_image_path) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename=drawing.preview_image_path) }}" alt="Preview for {{ drawing.drawing_code }}" style="width: 100px; height: auto; object-fit: contain;">
+                                </a>
+                            {% else %}
+                                <span class="text-muted">無預覽</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <code>{{ drawing.drawing_code }}</code>
+                        </td>
+                        <td>{{ drawing.drawing_name or '未命名' }}</td>
+                        <td>
+                            {% if drawing.specifications %}
+                                {{ drawing.specifications[:50] }}{% if drawing.specifications|length > 50 %}...{% endif %}
+                            {% else %}
+                                <span class="text-muted">無</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ drawing.created_by or '系統' }}</td>
+                        <td>{{ drawing.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <a href="{{ url_for('drawings.detail', drawing_code=drawing.drawing_code) }}" 
+                               class="btn btn-sm btn-outline-primary" title="查看詳情">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('drawings.edit', drawing_code=drawing.drawing_code) }}" 
+                               class="btn btn-sm btn-outline-warning" title="編輯">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if drawing.file_path %}
+                            <a href="{{ url_for('drawings.download', drawing_code=drawing.drawing_code) }}" 
+                               class="btn btn-sm btn-outline-success" title="下載檔案">
+                                <i class="fas fa-download"></i>
+                            </a>
+                            {% endif %}
+                            {% if current_user.is_admin() %}
+                            <form method="POST" action="{{ url_for('drawings.delete', drawing_code=drawing.drawing_code) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="刪除"
+                                        onclick="return confirm('您確定要刪除此圖檔嗎？此操作將一併刪除相關檔案，且無法復原。');">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 分頁 -->
+        {% if pagination.pages > 1 %}
+        <nav aria-label="圖檔列表分頁">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('drawings.index', page=pagination.prev_num, **filters) }}">上一頁</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in range(1, pagination.pages + 1) %}
+                    {% if page_num == pagination.current_page %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('drawings.index', page=page_num, **filters) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('drawings.index', page=pagination.next_num, **filters) }}">下一頁</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">目前沒有圖檔</h5>
+            <p class="text-muted">點擊上方「建立新圖檔」按鈕開始建立第一個圖檔</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

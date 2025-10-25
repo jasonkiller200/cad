@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}建立圖檔 - AutoCAD 圖檔編碼管理系統{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-plus-circle me-2"></i>
+        建立新圖檔
+    </h1>
+    <a href="{{ url_for('drawings.index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>返回列表
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <div class="row">
+                <!-- 編碼設定 -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">編碼設定</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="customer_code" class="form-label">客戶代碼 *</label>
+                                    <select class="form-select" name="customer_code" id="customer_code" required>
+                                        <option value="">請選擇客戶</option>
+                                        {% for option in code_options.customers %}
+                                        <option value="{{ option.code }}">{{ option.code }} - {{ option.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="project_code" class="form-label">專案代碼 *</label>
+                                    <select class="form-select" name="project_code" id="project_code" required>
+                                        <option value="">請選擇專案</option>
+                                        {% for option in code_options.projects %}
+                                        <option value="{{ option.code }}">{{ option.code }} - {{ option.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="category_code" class="form-label">零件類別 *</label>
+                                    <select class="form-select" name="category_code" id="category_code" required>
+                                        <option value="">請選擇類別</option>
+                                        {% for option in code_options.categories %}
+                                        <option value="{{ option.code }}">{{ option.code }} - {{ option.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="version_code" class="form-label">版本代碼</label>
+                                    <select class="form-select" name="version_code" id="version_code">
+                                        {% for option in code_options.versions %}
+                                        <option value="{{ option.code }}" {{ 'selected' if option.code == 'R01' }}>
+                                            {{ option.code }} - {{ option.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="sequence_number" class="form-label">序號 (留空自動生成)</label>
+                                <input type="number" class="form-control" name="sequence_number" id="sequence_number" 
+                                       min="1" max="999" placeholder="自動生成">
+                                <div class="form-text">如果不填寫，系統會自動分配下一個可用序號</div>
+                            </div>
+                            
+                            <!-- 預覽編碼 -->
+                            <div class="alert alert-light">
+                                <strong>編碼預覽：</strong>
+                                <code id="codePreview">請選擇編碼組件</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 圖檔資訊 -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">圖檔資訊</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="drawing_name" class="form-label">圖檔名稱</label>
+                                <input type="text" class="form-control" name="drawing_name" id="drawing_name" 
+                                       placeholder="例：主軸組裝圖">
+                            </div>
+                            <div class="mb-3">
+                                <label for="specifications" class="form-label">規格說明</label>
+                                <textarea class="form-control" name="specifications" id="specifications" rows="3"
+                                          placeholder="材質、尺寸、精度要求等..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="usage_description" class="form-label">用途說明</label>
+                                <textarea class="form-control" name="usage_description" id="usage_description" rows="3"
+                                          placeholder="功能、應用場景、注意事項等..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 檔案上傳 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">檔案上傳</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="drawing_file" class="form-label">圖檔檔案</label>
+                        <input type="file" class="form-control" name="drawing_file" id="drawing_file" 
+                               accept=".dwg,.dxf,.pdf">
+                        <div class="form-text">支援格式：DWG, DXF, PDF (最大 50MB)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 動作按鈕 -->
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{{ url_for('drawings.index') }}" class="btn btn-outline-secondary">取消</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i>建立圖檔
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 編碼預覽功能
+function updateCodePreview() {
+    const customer = document.getElementById('customer_code').value;
+    const project = document.getElementById('project_code').value;
+    const category = document.getElementById('category_code').value;
+    const sequence = document.getElementById('sequence_number').value || '001';
+    const version = document.getElementById('version_code').value;
+    
+    if (customer && project && category && version) {
+        const code = `${customer}-${project}-${category}-${sequence.padStart(3, '0')}-${version}`;
+        document.getElementById('codePreview').textContent = code;
+    } else {
+        document.getElementById('codePreview').textContent = '請選擇編碼組件';
+    }
+}
+
+// 綁定事件監聽器
+document.getElementById('customer_code').addEventListener('change', updateCodePreview);
+document.getElementById('project_code').addEventListener('change', updateCodePreview);
+document.getElementById('category_code').addEventListener('change', updateCodePreview);
+document.getElementById('sequence_number').addEventListener('input', updateCodePreview);
+document.getElementById('version_code').addEventListener('change', updateCodePreview);
+
+// 初始化預覽
+updateCodePreview();
+</script>
+{% endblock %}
